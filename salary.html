@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026 연봉 실수령액 계산기 (4대보험 4.75%·3.595% 반영) - 급여·퇴직 계산기 허브</title>
-  <meta name="description" content="2026년 국민연금(4.75%), 건강보험(3.595%), 비과세 식대, 부양가족 수를 반영한 세후 월급 실수령액 계산기와 연봉별 실수령액 표를 확인하세요." />
+  <title>연봉 실수령액 계산기 (최신 4대보험 요율 반영) - 급여·퇴직 계산기 허브</title>
+  <meta name="description" content="최신 국민연금(4.75%), 건강보험(3.595%), 비과세 식대, 부양가족 수를 반영한 세후 월급 실수령액 계산기와 연봉별 실수령액 표를 확인하세요." />
   <style>
     :root {
       --primary: #2563eb;
@@ -188,7 +188,7 @@
     </div>
 
     <section class="card">
-      <h1 style="font-size: 1.55rem; margin-bottom: 6px;">2026년 연봉 실수령액 계산기</h1>
+      <h1 style="font-size: 1.55rem; margin-bottom: 6px;">연봉 실수령액 계산기</h1>
       <p style="color: var(--text-muted); margin-bottom: 24px;">세전 연봉과 비과세액, 부양가족 수를 입력하면 2026년 4대보험 요율 기준 예상 월 실수령액을 계산합니다.</p>
 
       <div class="calc-grid">
@@ -196,7 +196,7 @@
           <div class="form-group">
             <label for="annual-salary">세전 연봉 (퇴직금 별도)</label>
             <div class="input-wrap">
-              <input type="number" id="annual-salary" step="100000" min="0" required />
+              <input type="text" id="annual-salary" inputmode="numeric" autocomplete="off" required />
               <span class="unit">원</span>
             </div>
             <div class="quick-btns">
@@ -209,7 +209,7 @@
           <div class="form-group">
             <label for="non-taxable">비과세액 (월 기준, 식대 기본 20만 원)</label>
             <div class="input-wrap">
-              <input type="number" id="non-taxable" step="10000" min="0" required />
+              <input type="text" id="non-taxable" inputmode="numeric" autocomplete="off" required />
               <span class="unit">원</span>
             </div>
           </div>
@@ -232,7 +232,7 @@
 
         <div class="result-box">
           <div class="result-highlight">
-            <div style="font-size: 0.9rem; opacity: 0.9;">2026년 예상 월 실수령액 (세후)</div>
+            <div style="font-size: 0.9rem; opacity: 0.9;">예상 월 실수령액 (세후)</div>
             <div class="amount" id="res-net">0원</div>
             <div style="font-size: 0.85rem; margin-top: 4px; opacity: 0.9;" id="res-gross">월 세전 급여: 0원</div>
           </div>
@@ -316,10 +316,21 @@
       return Math.round(num).toLocaleString("ko-KR") + "원";
     }
 
+    function parseFormattedNumber(val) {
+      const digits = String(val ?? "").replace(/[^\d]/g, "");
+      return digits ? Number(digits) : 0;
+    }
+
+    function formatInputWithCommas(inputEl) {
+      const num = parseFormattedNumber(inputEl.value);
+      inputEl.value = num.toLocaleString("ko-KR");
+      return num;
+    }
+
     function renderCommonLayout(activePage) {
       document.getElementById("common-header").innerHTML = `
         <div class="nav-container">
-          <a href="index.html" class="logo">급여·퇴직 계산기 허브 2026</a>
+          <a href="index.html" class="logo">급여·퇴직 계산기 허브</a>
           <nav class="nav-links" aria-label="주요 계산기 메뉴">
             <a href="index.html" class="${activePage === 'home' ? 'active' : ''}">통합 허브</a>
             <a href="salary.html" class="${activePage === 'salary' ? 'active' : ''}">연봉 실수령액</a>
@@ -338,7 +349,7 @@
             <a href="contact.html">문의하기</a>
           </div>
           <p>※ 본 사이트의 계산 결과는 2026년 기준 법정 요율 및 관련 기준을 반영한 모의 계산치이며, 실제 지급액이나 세무·노무 판단을 대체하지 않습니다.</p>
-          <p>© 2026 급여·퇴직 계산기 허브. All rights reserved.</p>
+          <p>© 급여·퇴직 계산기 허브. All rights reserved.</p>
         </div>
       `;
     }
@@ -408,18 +419,19 @@
     const depSelect = document.getElementById('dependents');
     const initialState = getSharedState();
 
-    annualInput.value = initialState.annualSalary;
-    nonTaxInput.value = initialState.nonTaxable;
+    annualInput.value = Number(initialState.annualSalary).toLocaleString("ko-KR");
+    nonTaxInput.value = Number(initialState.nonTaxable).toLocaleString("ko-KR");
     depSelect.value = initialState.dependents;
 
     function addSalary(amount) {
-      annualInput.value = Number(annualInput.value || 0) + amount;
+      const current = parseFormattedNumber(annualInput.value);
+      annualInput.value = (current + amount).toLocaleString("ko-KR");
       runCalculation();
     }
 
     function runCalculation() {
-      const annual = Number(annualInput.value) || 0;
-      const nonTax = Number(nonTaxInput.value) || 0;
+      const annual = formatInputWithCommas(annualInput);
+      const nonTax = formatInputWithCommas(nonTaxInput);
       const deps = Number(depSelect.value) || 1;
       const res = calculateSalary2026(annual, nonTax, deps);
 
@@ -461,7 +473,8 @@
     }
 
     document.getElementById('salary-form').addEventListener('submit', e => { e.preventDefault(); runCalculation(); });
-    [annualInput, nonTaxInput, depSelect].forEach(el => el.addEventListener('change', runCalculation));
+    [annualInput, nonTaxInput].forEach(el => el.addEventListener('input', runCalculation));
+    depSelect.addEventListener('change', runCalculation);
 
     runCalculation();
     renderPresetTable();

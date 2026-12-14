@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026 실업급여(구직급여) 모의 계산기 - 급여·퇴직 계산기 허브</title>
-  <meta name="description" content="2026년 최저시급 10,320원 연동 일 하한액(66,048원)과 상한액(68,100원), 연령·가입기간별 소정급여일수를 반영한 실업급여 모의 계산기입니다." />
+  <title>실업급여(구직급여) 모의 계산기 - 급여·퇴직 계산기 허브</title>
+  <meta name="description" content="최저시급 10,320원 연동 일 하한액(66,048원)과 상한액(68,100원), 연령·가입기간별 소정급여일수를 반영한 실업급여 모의 계산기입니다." />
   <style>
     :root {
       --primary: #2563eb;
@@ -177,7 +177,7 @@
     </div>
 
     <section class="card">
-      <h1 style="font-size: 1.55rem; margin-bottom: 6px;">2026년 실업급여(구직급여) 모의 계산기</h1>
+      <h1 style="font-size: 1.55rem; margin-bottom: 6px;">실업급여(구직급여) 모의 계산기</h1>
       <p style="color: var(--text-muted); margin-bottom: 24px;">
         퇴직 전 평균 월급, 퇴직 당시 연령 구간, 고용보험 가입기간을 선택해 2026년 기준 예상 구직급여액을 확인하세요.
       </p>
@@ -187,7 +187,7 @@
           <div class="form-group">
             <label for="monthly-avg-wage">퇴직 전 3개월 평균 월급 (세전)</label>
             <div class="input-wrap">
-              <input type="number" id="monthly-avg-wage" step="10000" min="0" required />
+              <input type="text" id="monthly-avg-wage" inputmode="numeric" autocomplete="off" required />
               <span class="unit">원</span>
             </div>
           </div>
@@ -305,10 +305,21 @@
       return Math.round(num).toLocaleString("ko-KR") + "원";
     }
 
+    function parseFormattedNumber(val) {
+      const digits = String(val ?? "").replace(/[^\d]/g, "");
+      return digits ? Number(digits) : 0;
+    }
+
+    function formatInputWithCommas(inputEl) {
+      const num = parseFormattedNumber(inputEl.value);
+      inputEl.value = num.toLocaleString("ko-KR");
+      return num;
+    }
+
     function renderCommonLayout(activePage) {
       document.getElementById("common-header").innerHTML = `
         <div class="nav-container">
-          <a href="index.html" class="logo">급여·퇴직 계산기 허브 2026</a>
+          <a href="index.html" class="logo">급여·퇴직 계산기 허브</a>
           <nav class="nav-links" aria-label="주요 계산기 메뉴">
             <a href="index.html" class="${activePage === 'home' ? 'active' : ''}">통합 허브</a>
             <a href="salary.html" class="${activePage === 'salary' ? 'active' : ''}">연봉 실수령액</a>
@@ -327,7 +338,7 @@
             <a href="contact.html">문의하기</a>
           </div>
           <p>※ 본 사이트의 계산 결과는 2026년 기준 법정 요율 및 관련 기준을 반영한 모의 계산치이며, 실제 지급액이나 세무·노무 판단을 대체하지 않습니다.</p>
-          <p>© 2026 급여·퇴직 계산기 허브. All rights reserved.</p>
+          <p>© 급여·퇴직 계산기 허브. All rights reserved.</p>
         </div>
       `;
     }
@@ -388,13 +399,14 @@
     const ageSelect = document.getElementById('age-group');
     const yearsSelect = document.getElementById('insured-years');
 
-    wageInput.value = state.monthlyGross;
+    wageInput.value = Number(state.monthlyGross).toLocaleString("ko-KR");
     document.getElementById('unemp-sync-text').innerHTML =
       `연동된 기준 월급: <strong>${formatKRW(state.monthlyGross)}</strong> (2026년 하한 66,048원 / 상한 68,100원 반영)`;
 
     function runUnemploymentCalc() {
+      const wage = formatInputWithCommas(wageInput);
       const res = calculateUnemployment2026({
-        monthlyAvgWage: wageInput.value,
+        monthlyAvgWage: wage,
         ageGroup: ageSelect.value,
         insuredYears: yearsSelect.value
       });
@@ -407,7 +419,8 @@
     }
 
     document.getElementById('unemployment-form').addEventListener('submit', e => { e.preventDefault(); runUnemploymentCalc(); });
-    [wageInput, ageSelect, yearsSelect].forEach(el => el.addEventListener('change', runUnemploymentCalc));
+    wageInput.addEventListener('input', runUnemploymentCalc);
+    [ageSelect, yearsSelect].forEach(el => el.addEventListener('change', runUnemploymentCalc));
 
     runUnemploymentCalc();
   </script>
