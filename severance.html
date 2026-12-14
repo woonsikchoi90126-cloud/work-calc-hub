@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 퇴직금 및 일할 계산기 - 급여·퇴직 계산기 허브</title>
+  <meta name="description" content="입·퇴사일 근속일수와 최근 3개월 급여를 기준으로 2026년 예상 퇴직금과 중도 입·퇴사 일할 급여를 계산해 보세요." />
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --accent-bg: #eff6ff;
+      --success: #059669;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      font-size: 16px;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo { font-size: 1.2rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-links a {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { background: var(--accent-bg); color: var(--primary); }
+
+    .container { max-width: 1040px; margin: 32px auto; padding: 0 20px; }
+
+    .sync-banner {
+      background: var(--accent-bg);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      font-size: 0.9rem;
+      color: #1e40af;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 28px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-wrap input {
+      width: 100%;
+      padding: 12px 44px 12px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      background: #fff;
+    }
+    .input-wrap input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .unit { position: absolute; right: 14px; color: var(--text-muted); font-size: 0.9rem; }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .result-box { background: #f1f5f9; border-radius: 12px; padding: 22px; }
+    .result-highlight { background: var(--primary); color: #fff; padding: 18px; border-radius: 10px; margin-bottom: 18px; }
+    .result-highlight .amount { font-size: 1.8rem; font-weight: 800; margin-top: 4px; }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.95rem;
+    }
+    .result-row:last-child { border-bottom: none; }
+
+    .next-step-link {
+      display: block;
+      margin-top: 18px;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .guide-section h2 { font-size: 1.35rem; margin-bottom: 14px; }
+    .guide-section h3 { font-size: 1.1rem; margin: 22px 0 10px; color: #1e293b; }
+    .guide-section p { color: var(--text-muted); margin-bottom: 14px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--border); padding: 11px 12px; text-align: left; }
+    th { background: #f1f5f9; font-weight: 700; }
+
+    .faq-item { border-bottom: 1px solid var(--border); padding: 16px 0; }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q { font-weight: 700; margin-bottom: 6px; }
+
+    footer {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      margin-top: 60px;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+    .footer-inner { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; font-weight: 600; }
+
+    @media (max-width: 768px) {
+      .calc-grid { grid-template-columns: 1fr; }
+      .nav-container { flex-direction: column; height: auto; padding: 12px 16px; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header id="common-header"></header>
+
+  <main class="container">
+    <div class="sync-banner">
+      <span id="sev-sync-text">연동된 세전 월급 기준으로 퇴직금과 일할 급여를 계산합니다.</span>
+    </div>
+
+    <section class="card">
+      <h1 style="font-size: 1.55rem; margin-bottom: 6px;">2026년 퇴직금 및 일할 계산기</h1>
+      <p style="color: var(--text-muted); margin-bottom: 24px;">
+        입·퇴사일과 최근 3개월 급여를 입력해 계속근로기간 1년 이상 여부와 예상 퇴직금, 월 중도 정산 일할 금액을 확인하세요.
+      </p>
+
+      <div class="calc-grid">
+        <form id="severance-form">
+          <div class="form-group">
+            <label for="start-date">입사일</label>
+            <div class="input-wrap"><input type="date" id="start-date" required /></div>
+          </div>
+
+          <div class="form-group">
+            <label for="end-date">퇴사일 (또는 기준일)</label>
+            <div class="input-wrap"><input type="date" id="end-date" required /></div>
+          </div>
+
+          <div class="form-group">
+            <label for="recent-3m-pay">퇴직 전 3개월 임금총액 (세전)</label>
+            <div class="input-wrap">
+              <input type="number" id="recent-3m-pay" step="10000" min="0" required />
+              <span class="unit">원</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="recent-3m-days">퇴직 전 3개월 총 일수 (보통 89~92일)</label>
+            <div class="input-wrap">
+              <input type="number" id="recent-3m-days" min="28" max="93" value="91" required />
+              <span class="unit">일</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="prorate-days">중도 입·퇴사 해당 월 정산 일수 (일할 계산용)</label>
+            <div class="input-wrap">
+              <input type="number" id="prorate-days" min="0" max="31" value="15" required />
+              <span class="unit">일</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary">퇴직금 및 일할 급여 계산하기</button>
+        </form>
+
+        <div class="result-box">
+          <div class="result-highlight">
+            <div style="font-size: 0.9rem; opacity: 0.9;">예상 퇴직금 (세전 기준)</div>
+            <div class="amount" id="sev-amount">0원</div>
+            <div style="font-size: 0.85rem; margin-top: 4px; opacity: 0.92;" id="sev-eligible-badge">근속기간 확인 중</div>
+          </div>
+
+          <div class="result-row"><span>총 재직일수</span><strong id="sev-total-days">0일</strong></div>
+          <div class="result-row"><span>1일 평균임금</span><strong id="sev-daily-avg">0원</strong></div>
+          <div class="result-row"><span>퇴직 전 3개월 임금총액</span><strong id="sev-pay-3m">0원</strong></div>
+          <div class="result-row">
+            <span>중도 입·퇴사 일할 급여 (<span id="prorate-days-label">15</span>일 기준)</span>
+            <strong id="prorate-amount" style="color: var(--success);">0원</strong>
+          </div>
+
+          <a href="unemployment.html" class="next-step-link">퇴사 후 실업급여 예상액 계산하기 →</a>
+        </div>
+      </div>
+    </section>
+
+    <article class="card guide-section">
+      <h2>퇴직금 및 중도 입·퇴사 일할 계산 기준 안내</h2>
+      <p>
+        퇴직금은 사업장에서 4주간을 평균하여 1주 소정근로시간이 15시간 이상이고, <strong>계속근로기간이 1년(365일) 이상</strong>인 근로자에게 발생합니다.
+      </p>
+
+      <h3>1. 핵심 산식 및 주의사항</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>구분</th>
+            <th>기본 계산식</th>
+            <th>실무 체크포인트</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1일 평균임금</strong></td>
+            <td>퇴직 전 3개월 임금총액 ÷ 3개월 총 일수</td>
+            <td>연차수당·상여금 반영 여부에 따라 금액 차이 발생</td>
+          </tr>
+          <tr>
+            <td><strong>예상 퇴직금</strong></td>
+            <td>1일 평균임금 × 30일 × (총 재직일수 ÷ 365)</td>
+            <td>근속 1년 미만은 법정 퇴직금 의무 대상에서 제외</td>
+          </tr>
+          <tr>
+            <td><strong>중도 입·퇴사 일할</strong></td>
+            <td>월 급여 ÷ 30일 × 근무일수</td>
+            <td>회사 취업규칙·근로계약서 기준 일할 산정 방식 확인 필요</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>2. 자주 묻는 질문 (FAQ)</h3>
+      <div class="faq-item">
+        <div class="faq-q">Q. 계약직으로 11개월 25일 일하고 계약이 종료되면 퇴직금이 나오나요?</div>
+        <p>계속근로기간 1년(365일) 미만의 계약 종료는 법정 퇴직금 지급 의무 대상이 아니므로 계약 종료 시점의 정확한 재직일수를 확인해야 합니다.</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Q. 퇴직금에서도 세금을 떼나요?</div>
+        <p>퇴직금은 퇴직소득세 및 지방소득세가 별도 과세되며, 근속연수 공제 규모에 따라 세후 실수령액은 세전 계산액보다 적습니다.</p>
+      </div>
+    </article>
+  </main>
+
+  <footer id="common-footer"></footer>
+
+  <script>
+    const STORAGE_KEY = "work_calc_2026_state";
+    const defaultState = {
+      annualSalary: 42000000,
+      nonTaxable: 200000,
+      dependents: 1,
+      monthlyGross: 3500000,
+      monthlyNet: 0
+    };
+
+    function getSharedState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? { ...defaultState, ...JSON.parse(saved) } : { ...defaultState };
+      } catch (e) {
+        return { ...defaultState };
+      }
+    }
+
+    function formatKRW(num) {
+      return Math.round(num).toLocaleString("ko-KR") + "원";
+    }
+
+    function renderCommonLayout(activePage) {
+      document.getElementById("common-header").innerHTML = `
+        <div class="nav-container">
+          <a href="index.html" class="logo">급여·퇴직 계산기 허브 2026</a>
+          <nav class="nav-links" aria-label="주요 계산기 메뉴">
+            <a href="index.html" class="${activePage === 'home' ? 'active' : ''}">통합 허브</a>
+            <a href="salary.html" class="${activePage === 'salary' ? 'active' : ''}">연봉 실수령액</a>
+            <a href="severance.html" class="${activePage === 'severance' ? 'active' : ''}">퇴직금·일할</a>
+            <a href="unemployment.html" class="${activePage === 'unemployment' ? 'active' : ''}">실업급여</a>
+            <a href="about.html" class="${activePage === 'about' ? 'active' : ''}">소개</a>
+          </nav>
+        </div>
+      `;
+      document.getElementById("common-footer").innerHTML = `
+        <div class="footer-inner">
+          <div class="footer-links">
+            <a href="about.html">사이트 소개</a>
+            <a href="privacy.html">개인정보처리방침</a>
+            <a href="terms.html">이용약관 및 면책고지</a>
+            <a href="contact.html">문의하기</a>
+          </div>
+          <p>※ 본 사이트의 계산 결과는 2026년 기준 법정 요율 및 관련 기준을 반영한 모의 계산치이며, 실제 지급액이나 세무·노무 판단을 대체하지 않습니다.</p>
+          <p>© 2026 급여·퇴직 계산기 허브. All rights reserved.</p>
+        </div>
+      `;
+    }
+
+    function calcDaysBetween(startStr, endStr, inclusive = true) {
+      if (!startStr || !endStr) return 0;
+      const start = new Date(startStr + "T00:00:00");
+      const end = new Date(endStr + "T00:00:00");
+      if (isNaN(start.getTime()) || isNaN(end.getTime()) || end < start) return 0;
+      const diffDays = Math.floor((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+      return inclusive ? diffDays + 1 : diffDays;
+    }
+
+    function calculateSeverance2026({ startDate, endDate, recent3MonthsPay, recent3MonthsDays, monthlySalary, workDaysInMonth }) {
+      const totalDays = calcDaysBetween(startDate, endDate, true);
+      const isEligible = totalDays >= 365;
+      const pay3M = Number(recent3MonthsPay) > 0 ? Number(recent3MonthsPay) : Number(monthlySalary) * 3;
+      const days3M = Number(recent3MonthsDays) > 0 ? Number(recent3MonthsDays) : 91;
+      const dailyAvgWage = days3M > 0 ? Math.floor(pay3M / days3M) : 0;
+      const rawSeverance = dailyAvgWage * 30 * (totalDays / 365);
+      const estimatedSeverance = isEligible ? Math.floor(rawSeverance / 10) * 10 : 0;
+      const dailyPay = Math.floor(Number(monthlySalary) / 30);
+      const proratedPay = Math.floor((dailyPay * Number(workDaysInMonth)) / 10) * 10;
+
+      return { totalDays, isEligible, pay3M, days3M, dailyAvgWage, estimatedSeverance, proratedPay };
+    }
+
+    renderCommonLayout('severance');
+
+    const state = getSharedState();
+    const startInput = document.getElementById('start-date');
+    const endInput = document.getElementById('end-date');
+    const pay3MInput = document.getElementById('recent-3m-pay');
+    const days3MInput = document.getElementById('recent-3m-days');
+    const prorateDaysInput = document.getElementById('prorate-days');
+
+    endInput.value = '2026-12-31';
+    startInput.value = '2024-01-01';
+    pay3MInput.value = state.monthlyGross * 3;
+    document.getElementById('sev-sync-text').innerHTML =
+      `연동된 기준 월급: <strong>${formatKRW(state.monthlyGross)}</strong> (연봉 ${formatKRW(state.annualSalary)} 기준)`;
+
+    function runSeveranceCalc() {
+      const res = calculateSeverance2026({
+        startDate: startInput.value,
+        endDate: endInput.value,
+        recent3MonthsPay: pay3MInput.value,
+        recent3MonthsDays: days3MInput.value,
+        monthlySalary: state.monthlyGross,
+        workDaysInMonth: prorateDaysInput.value
+      });
+
+      document.getElementById('sev-amount').textContent = formatKRW(res.estimatedSeverance);
+      document.getElementById('sev-eligible-badge').textContent = res.isEligible
+        ? '계속근로기간 1년 이상 충족 (퇴직금 발생 대상)'
+        : '계속근로기간 1년 미만 (법정 퇴직금 미발생 기준)';
+      document.getElementById('sev-total-days').textContent = `${res.totalDays.toLocaleString()}일`;
+      document.getElementById('sev-daily-avg').textContent = formatKRW(res.dailyAvgWage);
+      document.getElementById('sev-pay-3m').textContent = formatKRW(res.pay3M);
+      document.getElementById('prorate-days-label').textContent = Number(prorateDaysInput.value) || 0;
+      document.getElementById('prorate-amount').textContent = formatKRW(res.proratedPay);
+    }
+
+    document.getElementById('severance-form').addEventListener('submit', e => { e.preventDefault(); runSeveranceCalc(); });
+    [startInput, endInput, pay3MInput, days3MInput, prorateDaysInput].forEach(el => el.addEventListener('change', runSeveranceCalc));
+
+    runSeveranceCalc();
+  </script>
+</body>
+</html>

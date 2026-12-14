@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 연봉 실수령액 계산기 (4대보험 4.75%·3.595% 반영) - 급여·퇴직 계산기 허브</title>
+  <meta name="description" content="2026년 국민연금(4.75%), 건강보험(3.595%), 비과세 식대, 부양가족 수를 반영한 세후 월급 실수령액 계산기와 연봉별 실수령액 표를 확인하세요." />
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --accent-bg: #eff6ff;
+      --success: #059669;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      font-size: 16px;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo { font-size: 1.2rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-links a {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { background: var(--accent-bg); color: var(--primary); }
+
+    .container { max-width: 1040px; margin: 32px auto; padding: 0 20px; }
+
+    .sync-banner {
+      background: var(--accent-bg);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      font-size: 0.9rem;
+      color: #1e40af;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 28px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-wrap input, .input-wrap select {
+      width: 100%;
+      padding: 12px 44px 12px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      background: #fff;
+    }
+    .input-wrap input:focus, .input-wrap select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .unit { position: absolute; right: 14px; color: var(--text-muted); font-size: 0.9rem; }
+
+    .quick-btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .quick-btns button {
+      padding: 4px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .result-box { background: #f1f5f9; border-radius: 12px; padding: 22px; }
+    .result-highlight { background: var(--primary); color: #fff; padding: 18px; border-radius: 10px; margin-bottom: 18px; }
+    .result-highlight .amount { font-size: 1.8rem; font-weight: 800; margin-top: 4px; }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.95rem;
+    }
+    .result-row:last-child { border-bottom: none; }
+
+    .next-step-link {
+      display: block;
+      margin-top: 18px;
+      text-align: center;
+      background: #fff;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .guide-section h2 { font-size: 1.35rem; margin-bottom: 14px; }
+    .guide-section h3 { font-size: 1.1rem; margin: 22px 0 10px; color: #1e293b; }
+    .guide-section p { color: var(--text-muted); margin-bottom: 14px; }
+
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
+    th, td { border: 1px solid var(--border); padding: 11px 12px; text-align: left; }
+    th { background: #f1f5f9; font-weight: 700; }
+
+    .faq-item { border-bottom: 1px solid var(--border); padding: 16px 0; }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q { font-weight: 700; margin-bottom: 6px; }
+
+    footer {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      margin-top: 60px;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+    .footer-inner { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; font-weight: 600; }
+
+    @media (max-width: 768px) {
+      .calc-grid { grid-template-columns: 1fr; }
+      .nav-container { flex-direction: column; height: auto; padding: 12px 16px; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header id="common-header"></header>
+
+  <main class="container">
+    <div class="sync-banner">
+      <span>💡 입력한 연봉은 브라우저에 자동 저장되어 <strong>퇴직금·실업급여 계산기</strong>에도 바로 연동됩니다.</span>
+    </div>
+
+    <section class="card">
+      <h1 style="font-size: 1.55rem; margin-bottom: 6px;">2026년 연봉 실수령액 계산기</h1>
+      <p style="color: var(--text-muted); margin-bottom: 24px;">세전 연봉과 비과세액, 부양가족 수를 입력하면 2026년 4대보험 요율 기준 예상 월 실수령액을 계산합니다.</p>
+
+      <div class="calc-grid">
+        <form id="salary-form">
+          <div class="form-group">
+            <label for="annual-salary">세전 연봉 (퇴직금 별도)</label>
+            <div class="input-wrap">
+              <input type="number" id="annual-salary" step="100000" min="0" required />
+              <span class="unit">원</span>
+            </div>
+            <div class="quick-btns">
+              <button type="button" onclick="addSalary(1000000)">+100만</button>
+              <button type="button" onclick="addSalary(5000000)">+500만</button>
+              <button type="button" onclick="addSalary(10000000)">+1,000만</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="non-taxable">비과세액 (월 기준, 식대 기본 20만 원)</label>
+            <div class="input-wrap">
+              <input type="number" id="non-taxable" step="10000" min="0" required />
+              <span class="unit">원</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="dependents">부양가족 수 (본인 포함)</label>
+            <div class="input-wrap">
+              <select id="dependents">
+                <option value="1">1명 (본인만)</option>
+                <option value="2">2명</option>
+                <option value="3">3명</option>
+                <option value="4">4명</option>
+                <option value="5">5명 이상</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary">실수령액 계산 및 연동 저장</button>
+        </form>
+
+        <div class="result-box">
+          <div class="result-highlight">
+            <div style="font-size: 0.9rem; opacity: 0.9;">2026년 예상 월 실수령액 (세후)</div>
+            <div class="amount" id="res-net">0원</div>
+            <div style="font-size: 0.85rem; margin-top: 4px; opacity: 0.9;" id="res-gross">월 세전 급여: 0원</div>
+          </div>
+
+          <div class="result-row"><span>국민연금 (4.75%)</span><strong id="res-pension">0원</strong></div>
+          <div class="result-row"><span>건강보험 (3.595%)</span><strong id="res-health">0원</strong></div>
+          <div class="result-row"><span>장기요양보험 (건보료의 12.95%)</span><strong id="res-care">0원</strong></div>
+          <div class="result-row"><span>고용보험 (0.9%)</span><strong id="res-emp">0원</strong></div>
+          <div class="result-row"><span>근로소득세 (간이세액 추정)</span><strong id="res-tax">0원</strong></div>
+          <div class="result-row"><span>지방소득세 (소득세의 10%)</span><strong id="res-local-tax">0원</strong></div>
+          <div class="result-row" style="border-top: 2px solid #cbd5e1; margin-top: 6px; padding-top: 12px; color: #dc2626;">
+            <strong>공제액 합계</strong>
+            <strong id="res-total-deduction">0원</strong>
+          </div>
+
+          <a href="severance.html" class="next-step-link">이 급여 기준으로 예상 퇴직금 계산하기 →</a>
+        </div>
+      </div>
+    </section>
+
+    <article class="card guide-section">
+      <h2>2026년 연봉 실수령액 산정 기준 및 공제 항목 안내</h2>
+      <p>
+        직장인의 월 급여명세서에서 차감되는 항목은 <strong>4대 사회보험료</strong>와 <strong>근로소득세·지방소득세</strong>로 나뉩니다. 모든 보험료와 세금은 세전 월 급여 전체가 아니라, 식대 등 비과세 급여를 제외한 <strong>과세 대상 급여(보수월액)</strong>를 기준으로 산정됩니다.
+      </p>
+
+      <h3>1. 2026년 주요 연봉 구간별 예상 실수령액 예시 (비과세 20만 원, 부양가족 1인 기준)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>세전 연봉</th>
+            <th>세전 월급</th>
+            <th>4대보험 합계</th>
+            <th>소득세·지방세</th>
+            <th>예상 월 실수령액</th>
+          </tr>
+        </thead>
+        <tbody id="preset-table-body"></tbody>
+      </table>
+
+      <h3>2. 자주 묻는 질문 (FAQ)</h3>
+      <div class="faq-item">
+        <div class="faq-q">Q. 비과세 식대 한도는 얼마까지 적용되나요?</div>
+        <p>사내 급식을 제공받지 않는 근로자가 받는 식사대는 월 20만 원까지 비과세 혜택을 받을 수 있으며, 과세 기준액을 낮춰 실수령액을 높이는 데 도움이 됩니다.</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Q. 실제 급여명세서와 계산기 금액이 조금 다른 이유는 무엇인가요?</div>
+        <p>국민연금과 건강보험의 기준소득월액 정산·갱신 시기와 회사의 원천징수비율(80%, 100%, 120%) 선택 여부에 따라 실제 월 공제액이 달라질 수 있습니다.</p>
+      </div>
+    </article>
+  </main>
+
+  <footer id="common-footer"></footer>
+
+  <script>
+    const STORAGE_KEY = "work_calc_2026_state";
+    const defaultState = {
+      annualSalary: 42000000,
+      nonTaxable: 200000,
+      dependents: 1,
+      monthlyGross: 3500000,
+      monthlyNet: 0
+    };
+
+    function getSharedState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? { ...defaultState, ...JSON.parse(saved) } : { ...defaultState };
+      } catch (e) {
+        return { ...defaultState };
+      }
+    }
+
+    function updateSharedState(partial) {
+      const next = { ...getSharedState(), ...partial };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      return next;
+    }
+
+    function formatKRW(num) {
+      return Math.round(num).toLocaleString("ko-KR") + "원";
+    }
+
+    function renderCommonLayout(activePage) {
+      document.getElementById("common-header").innerHTML = `
+        <div class="nav-container">
+          <a href="index.html" class="logo">급여·퇴직 계산기 허브 2026</a>
+          <nav class="nav-links" aria-label="주요 계산기 메뉴">
+            <a href="index.html" class="${activePage === 'home' ? 'active' : ''}">통합 허브</a>
+            <a href="salary.html" class="${activePage === 'salary' ? 'active' : ''}">연봉 실수령액</a>
+            <a href="severance.html" class="${activePage === 'severance' ? 'active' : ''}">퇴직금·일할</a>
+            <a href="unemployment.html" class="${activePage === 'unemployment' ? 'active' : ''}">실업급여</a>
+            <a href="about.html" class="${activePage === 'about' ? 'active' : ''}">소개</a>
+          </nav>
+        </div>
+      `;
+      document.getElementById("common-footer").innerHTML = `
+        <div class="footer-inner">
+          <div class="footer-links">
+            <a href="about.html">사이트 소개</a>
+            <a href="privacy.html">개인정보처리방침</a>
+            <a href="terms.html">이용약관 및 면책고지</a>
+            <a href="contact.html">문의하기</a>
+          </div>
+          <p>※ 본 사이트의 계산 결과는 2026년 기준 법정 요율 및 관련 기준을 반영한 모의 계산치이며, 실제 지급액이나 세무·노무 판단을 대체하지 않습니다.</p>
+          <p>© 2026 급여·퇴직 계산기 허브. All rights reserved.</p>
+        </div>
+      `;
+    }
+
+    const RATES_2026 = {
+      nationalPension: 0.0475,
+      pensionMaxBase: 6170000,
+      pensionMinBase: 390000,
+      healthInsurance: 0.03595,
+      longTermCareRate: 0.1295,
+      employmentIns: 0.009
+    };
+
+    function calculateSalary2026(annualSalary, nonTaxableMonthly, dependents) {
+      const monthlyGross = Math.floor(annualSalary / 12);
+      const taxableMonthly = Math.max(0, monthlyGross - nonTaxableMonthly);
+
+      const pensionBase = Math.min(
+        RATES_2026.pensionMaxBase,
+        Math.max(RATES_2026.pensionMinBase, taxableMonthly)
+      );
+      const nationalPension = taxableMonthly > 0
+        ? Math.floor((pensionBase * RATES_2026.nationalPension) / 10) * 10
+        : 0;
+
+      const healthInsurance = Math.floor((taxableMonthly * RATES_2026.healthInsurance) / 10) * 10;
+      const longTermCare = Math.floor((healthInsurance * RATES_2026.longTermCareRate) / 10) * 10;
+      const employmentInsurance = Math.floor((taxableMonthly * RATES_2026.employmentIns) / 10) * 10;
+
+      let incomeTax = 0;
+      if (taxableMonthly > 1060000) {
+        const annualTaxable = taxableMonthly * 12;
+        let deduction = 0;
+        if (annualTaxable <= 5000000) deduction = annualTaxable * 0.7;
+        else if (annualTaxable <= 15000000) deduction = 3500000 + (annualTaxable - 5000000) * 0.4;
+        else if (annualTaxable <= 45000000) deduction = 7500000 + (annualTaxable - 15000000) * 0.15;
+        else if (annualTaxable <= 100000000) deduction = 12000000 + (annualTaxable - 45000000) * 0.05;
+        else deduction = 14750000 + (annualTaxable - 100000000) * 0.02;
+
+        const taxBase = Math.max(0, annualTaxable - deduction - (dependents * 1500000) - 2500000);
+        let annualTax = 0;
+        if (taxBase <= 14000000) annualTax = taxBase * 0.06;
+        else if (taxBase <= 50000000) annualTax = 840000 + (taxBase - 14000000) * 0.15;
+        else if (taxBase <= 88000000) annualTax = 6240000 + (taxBase - 50000000) * 0.24;
+        else annualTax = 15360000 + (taxBase - 88000000) * 0.35;
+
+        const taxCredit = annualTax <= 1300000 ? annualTax * 0.55 : 715000 + (annualTax - 1300000) * 0.3;
+        annualTax = Math.max(0, annualTax - Math.min(taxCredit, 740000));
+        incomeTax = Math.floor((annualTax / 12) / 10) * 10;
+      }
+
+      const localIncomeTax = Math.floor((incomeTax * 0.1) / 10) * 10;
+      const totalDeduction =
+        nationalPension + healthInsurance + longTermCare + employmentInsurance + incomeTax + localIncomeTax;
+      const monthlyNet = monthlyGross - totalDeduction;
+
+      return {
+        monthlyGross, nationalPension, healthInsurance, longTermCare,
+        employmentInsurance, incomeTax, localIncomeTax, totalDeduction, monthlyNet
+      };
+    }
+
+    renderCommonLayout('salary');
+
+    const annualInput = document.getElementById('annual-salary');
+    const nonTaxInput = document.getElementById('non-taxable');
+    const depSelect = document.getElementById('dependents');
+    const initialState = getSharedState();
+
+    annualInput.value = initialState.annualSalary;
+    nonTaxInput.value = initialState.nonTaxable;
+    depSelect.value = initialState.dependents;
+
+    function addSalary(amount) {
+      annualInput.value = Number(annualInput.value || 0) + amount;
+      runCalculation();
+    }
+
+    function runCalculation() {
+      const annual = Number(annualInput.value) || 0;
+      const nonTax = Number(nonTaxInput.value) || 0;
+      const deps = Number(depSelect.value) || 1;
+      const res = calculateSalary2026(annual, nonTax, deps);
+
+      document.getElementById('res-net').textContent = formatKRW(res.monthlyNet);
+      document.getElementById('res-gross').textContent = `월 세전 급여: ${formatKRW(res.monthlyGross)}`;
+      document.getElementById('res-pension').textContent = formatKRW(res.nationalPension);
+      document.getElementById('res-health').textContent = formatKRW(res.healthInsurance);
+      document.getElementById('res-care').textContent = formatKRW(res.longTermCare);
+      document.getElementById('res-emp').textContent = formatKRW(res.employmentInsurance);
+      document.getElementById('res-tax').textContent = formatKRW(res.incomeTax);
+      document.getElementById('res-local-tax').textContent = formatKRW(res.localIncomeTax);
+      document.getElementById('res-total-deduction').textContent = `-${formatKRW(res.totalDeduction)}`;
+
+      updateSharedState({
+        annualSalary: annual,
+        nonTaxable: nonTax,
+        dependents: deps,
+        monthlyGross: res.monthlyGross,
+        monthlyNet: res.monthlyNet
+      });
+    }
+
+    function renderPresetTable() {
+      const presets = [30000000, 40000000, 50000000, 60000000, 80000000];
+      document.getElementById('preset-table-body').innerHTML = presets.map(sal => {
+        const r = calculateSalary2026(sal, 200000, 1);
+        const insTotal = r.nationalPension + r.healthInsurance + r.longTermCare + r.employmentInsurance;
+        const taxTotal = r.incomeTax + r.localIncomeTax;
+        return `
+          <tr>
+            <td><strong>${(sal / 10000).toLocaleString()}만 원</strong></td>
+            <td>${formatKRW(r.monthlyGross)}</td>
+            <td>${formatKRW(insTotal)}</td>
+            <td>${formatKRW(taxTotal)}</td>
+            <td style="color: var(--primary); font-weight: 700;">${formatKRW(r.monthlyNet)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('salary-form').addEventListener('submit', e => { e.preventDefault(); runCalculation(); });
+    [annualInput, nonTaxInput, depSelect].forEach(el => el.addEventListener('change', runCalculation));
+
+    runCalculation();
+    renderPresetTable();
+  </script>
+</body>
+</html>
