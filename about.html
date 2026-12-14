@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>사이트 소개 - 급여·퇴직 계산기 허브 2026</title>
-  <meta name="description" content="2026년 기준 연봉 실수령액, 퇴직금·일할, 실업급여 모의 계산기의 산정 기준과 데이터 처리 방식을 안내합니다." />
+  <title>사이트 소개 - 급여·퇴직 계산기 허브</title>
+  <meta name="description" content="연봉 실수령액, 퇴직금·일할, 실업급여 모의 계산기의 산정 기준과 데이터 처리 방식을 안내합니다." />
   <style>
     :root {
       --primary: #2563eb;
@@ -98,14 +98,14 @@
     <article class="card guide-section">
       <h1>사이트 소개</h1>
       <p>
-        <strong>급여·퇴직 계산기 허브 2026</strong>은 직장인과 구직자가 재직 중 급여부터 퇴사 정산, 퇴사 이후의 구직급여까지 한 흐름으로 파악할 수 있도록 만든 모의 계산 서비스입니다.
+        <strong>급여·퇴직 계산기 허브</strong>는 직장인과 구직자가 재직 중 급여부터 퇴사 정산, 퇴사 이후의 구직급여까지 한 흐름으로 파악할 수 있도록 만든 모의 계산 서비스입니다.
       </p>
 
       <h2>1. 제공하는 주요 도구</h2>
       <ul>
-        <li><strong>연봉 실수령액 계산기:</strong> 세전 연봉, 비과세액, 부양가족 수를 바탕으로 2026년 기준 4대 보험료 및 근로·지방소득세 예상 공제액을 계산합니다.</li>
+        <li><strong>연봉 실수령액 계산기:</strong> 세전 연봉, 비과세액, 부양가족 수를 바탕으로 현행 4대 보험료 및 근로·지방소득세 예상 공제액을 계산합니다.</li>
         <li><strong>퇴직금 및 일할 계산기:</strong> 입·퇴사일 기준 근속일수, 1일 평균임금, 예상 퇴직금(계속근로기간 1년 이상 기준) 및 월 중도 정산 일할 급여를 산출합니다.</li>
-        <li><strong>실업급여 모의 계산기:</strong> 2026년 최저시급(10,320원) 연동 일 하한액(66,048원)과 상한액(68,100원), 연령·가입기간별 소정급여일수를 반영해 예상 지급액을 보여줍니다.</li>
+        <li><strong>실업급여 모의 계산기:</strong> 현행 최저시급 연동 일 하한액(66,048원)과 상한액(68,100원), 연령·가입기간별 소정급여일수를 반영해 예상 지급액을 보여줍니다.</li>
       </ul>
 
       <h2>2. 데이터 처리 및 계산 기준</h2>
@@ -144,7 +144,7 @@
     function renderCommonLayout(activePage) {
       document.getElementById("common-header").innerHTML = `
         <div class="nav-container">
-          <a href="index.html" class="logo">급여·퇴직 계산기 허브 2026</a>
+          <a href="index.html" class="logo">급여·퇴직 계산기 허브</a>
           <nav class="nav-links" aria-label="주요 계산기 메뉴">
             <a href="index.html" class="${activePage === 'home' ? 'active' : ''}">통합 허브</a>
             <a href="salary.html" class="${activePage === 'salary' ? 'active' : ''}">연봉 실수령액</a>
@@ -162,8 +162,8 @@
             <a href="terms.html">이용약관 및 면책고지</a>
             <a href="contact.html">문의하기</a>
           </div>
-          <p>※ 본 사이트의 계산 결과는 2026년 기준 법정 요율 및 관련 기준을 반영한 모의 계산치이며, 실제 지급액이나 세무·노무 판단을 대체하지 않습니다.</p>
-          <p>© 2026 급여·퇴직 계산기 허브. All rights reserved.</p>
+          <p>※ 본 사이트의 계산 결과는 현행 법정 요율 및 관련 기준을 반영한 모의 계산치이며, 실제 지급액이나 세무·노무 판단을 대체하지 않습니다.</p>
+          <p>© 급여·퇴직 계산기 허브. All rights reserved.</p>
         </div>
       `;
     }
